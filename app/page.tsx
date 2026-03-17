@@ -1,9 +1,22 @@
 import { Navbar } from "@/components/ui/Navbar";
 import { PropertyCard } from "@/components/ui/PropertyCard";
 import { FeaturedPropertyCard } from "@/components/ui/FeaturedPropertyCard";
-import { featuredProperties, newProperties } from "@/data/mockProperties";
+import { Pagination } from "@/components/ui/Pagination/Pagination";
+import { getProperties, getFeaturedProperties } from "@/lib/properties";
 
-export default function Home() {
+interface HomeProps {
+  searchParams: Promise<{ page?: string }>;
+}
+
+export default async function Home({ searchParams }: HomeProps) {
+  const params = await searchParams;
+  const currentPage = Math.max(1, parseInt(params.page ?? '1', 10));
+
+  const [{ properties, totalPages }, featuredProperties] = await Promise.all([
+    getProperties(currentPage),
+    getFeaturedProperties(),
+  ]);
+
   return (
     <>
       <Navbar />
@@ -92,28 +105,13 @@ export default function Home() {
             </div>
           </div>
           
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {newProperties.map((property, idx) => {
-              // Add hidden classes to 5th and 6th items to match original HTML logic for responsiveness
-              let className = "";
-              if (idx === 4) className = "hidden xl:flex";
-              if (idx === 5) className = "hidden lg:flex";
-              
-              return (
-                <PropertyCard 
-                  key={property.id} 
-                  property={property} 
-                  className={className}
-                />
-              );
-            })}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {properties.map((property) => (
+              <PropertyCard key={property.id} property={property} />
+            ))}
           </div>
 
-          <div className="mt-12 text-center">
-            <button className="px-8 py-3 bg-white border border-nordic-dark/10 hover:border-mosque hover:text-mosque text-nordic-dark font-medium rounded-lg transition-all hover:shadow-md cursor-pointer">
-              Load more properties
-            </button>
-          </div>
+          <Pagination currentPage={currentPage} totalPages={totalPages} />
         </section>
       </main>
     </>
