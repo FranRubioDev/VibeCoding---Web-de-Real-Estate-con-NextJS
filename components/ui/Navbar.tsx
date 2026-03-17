@@ -2,7 +2,7 @@ import React from 'react';
 
 export const Navbar = () => {
   return (
-    <nav className="sticky top-0 z-50 bg-[#fafafa]/95 backdrop-blur-md border-b border-nordic-dark/10">
+    <nav className="sticky top-0 z-50 bg-clear-day/95 backdrop-blur-md border-b border-nordic-dark/10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-20">
           <div className="flex-shrink-0 flex items-center gap-2 cursor-pointer">
@@ -42,7 +42,7 @@ export const Navbar = () => {
       </div>
       
       {/* Mobile menu, intentionally hidden for now (matching the source template logic) */}
-      <div className="md:hidden border-t border-nordic-dark/5 bg-[#fafafa] overflow-hidden h-0 transition-all duration-300">
+      <div className="md:hidden border-t border-nordic-dark/5 bg-clear-day overflow-hidden h-0 transition-all duration-300">
         <div className="px-4 py-2 space-y-1">
           <a className="block px-3 py-2 rounded-md text-base font-medium text-mosque bg-mosque/10" href="#buy">Buy</a>
           <a className="block px-3 py-2 rounded-md text-base font-medium text-nordic-dark hover:bg-black/5" href="#rent">Rent</a>
