@@ -8,23 +8,14 @@ function mapRow(row: Record<string, unknown>): PropertyData {
 
   return {
     id: row.id as string,
+    slug: (row.slug as string) || (row.id as string),
     title: row.title as string,
     location: row.location as string,
     price,
-    priceFormatter:
-      type === 'rent'
-        ? (val: number) =>
-            new Intl.NumberFormat('en-US', {
-              style: 'currency',
-              currency: 'USD',
-              maximumFractionDigits: 0,
-            }).format(val) + '/mes'
-        : undefined,
     beds: Number(row.beds),
     baths: Number(row.baths),
     area: Number(row.area),
-    imageUrl: row.image_url as string,
-    imageAlt: row.image_alt as string,
+    images: (row.images as string[]) || [],
     badge: row.badge as string | undefined,
     type,
     isFeatured: row.is_featured as boolean,
@@ -71,4 +62,31 @@ export async function getFeaturedProperties(): Promise<PropertyData[]> {
 
   if (error) throw new Error(`Error fetching featured properties: ${error.message}`);
   return (data ?? []).map(mapRow);
+}
+
+export async function getPropertyBySlug(slug: string): Promise<PropertyData | null> {
+  // Primero intentamos buscar exactamente por el slug
+  let result = await supabase
+    .from('properties')
+    .select('*')
+    .eq('slug', slug)
+    .maybeSingle();
+
+  // Si no se encuentra y el slug introducido parece un ID de fallback, 
+  // hacemos un segundo intento buscando por id
+  if (!result.data) {
+    result = await supabase
+      .from('properties')
+      .select('*')
+      .eq('id', slug)
+      .maybeSingle();
+  }
+
+  const { data, error } = result;
+
+  if (error) {
+    console.error(`Error fetching property by slug/id: ${error.message}`);
+    return null;
+  }
+  return data ? mapRow(data) : null;
 }
